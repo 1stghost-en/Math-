@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responda se puder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full">
+    <h1 class="text-2xl font-bold mb-4 text-center">Início do teste</h1>
+    
+    <!-- CAPTCHA Section -->
+    <div id="captchaSection" class="mb-4">
+      <p class="mb-2">Resolva a conta:</p>
+      <p class="mb-2 font-semibold">Quanto é 2 + 2?</p>
+      <input id="captchaInput" type="text" class="border p-2 w-full mb-2 rounded" placeholder="Digite a resposta">
+      <button id="captchaButton" class="bg-blue-500 text-white p-2 rounded w-full hover:bg-blue-600 transition">Verificar</button>
+      <p id="captchaError" class="text-red-500 hidden mt-2">Resposta incorreta. Tente novamente.</p>
+      <p class="text-sm text-gray-600 mt-2">Ao responder corretamente, você passa para o próximo nível.</p>
+    </div>
+
+    <!-- Location Info Section -->
+    <div id="locationSection" class="hidden">
+      <h2 class="text-xl font-semibold mb-2">Suas Informações de Localização:</h2>
+      <ul id="locationList" class="list-disc pl-5 space-y-1"></ul>
+      <p id="errorMessage" class="text-red-500 hidden mt-4">Não foi possível obter sua localização no momento.</p>
+    </div>
+  </div>
+
+  <script>
+    // CAPTCHA verification
+    const captchaButton = document.getElementById('captchaButton');
+    const captchaInput = document.getElementById('captchaInput');
+    const captchaError = document.getElementById('captchaError');
+    const captchaSection = document.getElementById('captchaSection');
+    const locationSection = document.getElementById('locationSection');
+    const locationList = document.getElementById('locationList');
+    const errorMessage = document.getElementById('errorMessage');
+
+    captchaButton.addEventListener('click', () => {
+      if (captchaInput.value.trim() === '4') {
+        captchaSection.classList.add('hidden');
+        locationSection.classList.remove('hidden');
+        fetchLocation();
+      } else {
+        captchaError.classList.remove('hidden');
+      }
+    });
+
+    // Fetch location data from ipapi.co (HTTPS + CORS ok)
+    async function fetchLocation() {
+      try {
+        const response = await fetch('https://ipapi.co/json/');
+        if (!response.ok) {
+          throw new Error(`Erro na API: ${response.status}`);
+        }
+        const data = await response.json();
+
+        const fields = [
+          { key: 'IP', value: data.ip || 'Não disponível' },
+          { key: 'Cidade', value: data.city || 'Não disponível' },
+          { key: 'Região', value: data.region || 'Não disponível' },
+          { key: 'País', value: data.country_name || 'Não disponível' },
+          { key: 'Código do País', value: data.country_code || 'Não disponível' },
+          { key: 'Latitude', value: data.latitude || 'Não disponível' },
+          { key: 'Longitude', value: data.longitude || 'Não disponível' },
+          { key: 'Provedor/ASN', value: data.org || data.asn || 'Não disponível' },
+          { key: 'Organização', value: data.org || 'Não disponível' },
+          { key: 'CEP', value: data.postal || 'Não disponível' }
+        ];
+
+        fields.forEach(field => {
+          const li = document.createElement('li');
+          li.textContent = `${field.key}: ${field.value}`;
+          locationList.appendChild(li);
+        });
+      } catch (error) {
+        errorMessage.classList.remove('hidden');
+        console.error('Erro ao obter localização via IP:', error);
+      }
+    }
+  </script>
+</body>
+</html>
